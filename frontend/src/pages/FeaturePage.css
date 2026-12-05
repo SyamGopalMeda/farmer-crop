@@ -49,8 +49,17 @@
 .result-card {
   background: var(--color-surface);
   padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 640px) {
+  .result-card,
+  .weather-card {
+    padding: var(--space-5);
+  }
 }
 
 .result-header {
@@ -71,8 +80,9 @@
 
 .param-item,
 .characteristic-item {
-  padding: var(--space-3);
-  background: var(--color-background);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-primary-soft);
+  border: 1px solid #d6efdc;
   border-radius: var(--radius-md);
 }
 
@@ -117,8 +127,10 @@
 
 .gemini-advisory,
 .advisory-content {
-  padding: var(--space-4);
-  background: var(--color-background);
+  padding: var(--space-5);
+  background: linear-gradient(180deg, #fbfdf8, #f6f9f1);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-accent);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   line-height: 1.7;
@@ -170,7 +182,8 @@
 
 /* Dropzone */
 .dropzone {
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--color-border-strong);
+  background: #fbfcf9;
   border-radius: var(--radius-lg);
   padding: var(--space-12);
   text-align: center;
@@ -222,10 +235,29 @@
 
 /* Weather card */
 .weather-card {
-  background: var(--color-surface);
   padding: var(--space-8);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xl);
+  color: white;
+  background:
+    radial-gradient(360px 220px at 100% 0%, rgba(250, 204, 21, 0.35), transparent 70%),
+    linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%);
+  box-shadow: 0 24px 48px -16px rgba(3, 105, 161, 0.5);
+}
+
+.weather-card .weather-desc,
+.weather-card .param-label,
+.weather-card .param-value {
+  color: white;
+}
+
+.weather-card .param-label {
+  opacity: 0.8;
+}
+
+.weather-card .detail-item {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .weather-main {
@@ -236,8 +268,10 @@
 }
 
 .temp-display {
-  font-size: 3rem;
-  font-weight: 700;
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
 .weather-desc {
@@ -264,10 +298,25 @@
   gap: var(--space-4);
 }
 
+.crops-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
 .crop-card {
-  padding: var(--space-4);
-  background: var(--color-background);
-  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  background: linear-gradient(160deg, #f0fdf4, #ffffff);
+  border: 1px solid #d6efdc;
+  border-radius: var(--radius-lg);
+  transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal);
+}
+
+.crop-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.crop-card h3 {
+  font-size: var(--text-lg);
 }
 
 .crop-details {
@@ -299,9 +348,9 @@
   padding: var(--space-2) var(--space-4);
   font-family: inherit;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 600;
   background: var(--color-surface);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: all var(--duration-fast);
@@ -322,6 +371,7 @@
 .alert-card {
   padding: var(--space-5);
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   border-left: 4px solid var(--color-warning);
   box-shadow: var(--shadow-sm);
@@ -365,9 +415,16 @@
 
 .market-card {
   padding: var(--space-5);
-  background: var(--color-background);
+  background: var(--color-surface);
   border-radius: var(--radius-lg);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal);
+}
+
+.market-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .market-card h3 {

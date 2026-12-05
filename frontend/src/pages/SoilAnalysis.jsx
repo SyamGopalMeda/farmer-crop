@@ -11,7 +11,7 @@ import './FeaturePage.css'
 
 const SOIL_TYPES = ['Clay', 'Sandy', 'Loamy', 'Silty', 'Black Soil', 'Red Soil', 'Alluvial']
 
-function SoilAnalysis({ user, onLogout, onUserUpdate }) {
+function SoilAnalysis({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const [formData, setFormData] = useState({
     soil_type: '',
@@ -46,7 +46,7 @@ function SoilAnalysis({ user, onLogout, onUserUpdate }) {
     setError('')
     try {
       const res = await axios.post('/api/soil/analyze', {
-        user_id: user.id,
+        user_id: user?.id || null,
         soil_type: formData.soil_type || null,
         nitrogen: parseFloat(formData.nitrogen),
         phosphorus: parseFloat(formData.phosphorus),
@@ -57,7 +57,7 @@ function SoilAnalysis({ user, onLogout, onUserUpdate }) {
         language: getEffectiveLanguage(user)
       })
       setResult(res.data)
-      axios.get(`/api/soil/history/${user.id}`).then(r => setHistory(r.data.analyses || []))
+      if (user?.id) axios.get(`/api/soil/history/${user.id}`).then(r => setHistory(r.data.analyses || []))
     } catch (err) {
       setError(err.response?.data?.detail || 'Analysis failed. Check your inputs.')
     } finally {
@@ -68,7 +68,7 @@ function SoilAnalysis({ user, onLogout, onUserUpdate }) {
   const getHealthColor = (h) => ({ good: '#059669', medium: '#d97706', poor: '#dc2626' }[h] || '#64748b')
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link">

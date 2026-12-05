@@ -9,13 +9,14 @@ import AdvisoryMarkdown from '../components/AdvisoryMarkdown'
 import { FiArrowLeft } from 'react-icons/fi'
 import './FeaturePage.css'
 
-function AlertDetail({ user, onLogout, onUserUpdate }) {
+function AlertDetail({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const { id } = useParams()
   const [alert, setAlert] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!user?.id) return
     axios.get(`/api/weather/alerts/user/${user.id}`)
       .then(res => {
         const data = res.data
@@ -28,11 +29,11 @@ function AlertDetail({ user, onLogout, onUserUpdate }) {
       })
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [id, user.id])
+  }, [id, user?.id])
 
   if (loading) {
     return (
-      <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+      <AppLayout user={user} onUserUpdate={onUserUpdate}>
         <div className="loading-state"><div className="spinner" /></div>
       </AppLayout>
     )
@@ -40,7 +41,7 @@ function AlertDetail({ user, onLogout, onUserUpdate }) {
 
   if (!alert) {
     return (
-      <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+      <AppLayout user={user} onUserUpdate={onUserUpdate}>
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.back')}</Link>
           <p>{t('alert.alertNotFound')}</p>
@@ -50,7 +51,7 @@ function AlertDetail({ user, onLogout, onUserUpdate }) {
   }
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.back')}</Link>

@@ -22,8 +22,7 @@ function About() {
                 {SUPPORTED_LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
               </select>
               <Link to="/" className="btn btn-secondary">{t('nav.home')}</Link>
-              <Link to="/login" className="btn btn-secondary">{t('nav.login')}</Link>
-              <Link to="/register" className="btn btn-primary">{t('nav.getStarted')}</Link>
+              <Link to="/dashboard" className="btn btn-primary">{t('nav.openApp', 'Open App')}</Link>
             </nav>
           </div>
         </div>
@@ -82,7 +81,7 @@ function About() {
             </div>
 
             <div style={{ marginTop: 'var(--space-12)', textAlign: 'center' }}>
-              <Link to="/register" className="btn btn-primary btn-lg">{t('landing.createAccount')}</Link>
+              <Link to="/dashboard" className="btn btn-primary btn-lg">{t('landing.openDashboard', 'Open Dashboard')}</Link>
             </div>
           </motion.div>
         </div>

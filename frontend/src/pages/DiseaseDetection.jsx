@@ -10,7 +10,7 @@ import AdvisoryMarkdown from '../components/AdvisoryMarkdown'
 import { FiArrowLeft } from 'react-icons/fi'
 import './FeaturePage.css'
 
-function DiseaseDetection({ user, onLogout, onUserUpdate }) {
+function DiseaseDetection({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -50,7 +50,7 @@ function DiseaseDetection({ user, onLogout, onUserUpdate }) {
   }
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.back')}</Link>

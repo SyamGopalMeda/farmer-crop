@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
@@ -65,7 +66,7 @@ SOIL_CHARACTERISTICS = {
 }
 
 class SoilTypeSelectionRequest(BaseModel):
-    user_id: int
+    user_id: Optional[int] = None
     soil_type: str  # Manual selection from dropdown
     location: str = None
     language: str = None  # Override user language for advisory generation
@@ -146,7 +147,7 @@ def select_soil_type(request: SoilTypeSelectionRequest, db: Session = Depends(ge
     }
 
 class SoilAnalysisRequest(BaseModel):
-    user_id: int
+    user_id: Optional[int] = None
     soil_type: str = None  # Optional manual soil type
     nitrogen: float
     phosphorus: float
@@ -157,7 +158,7 @@ class SoilAnalysisRequest(BaseModel):
     language: str = None  # Override user language for advisory generation
 
 class SoilAnalysisResponse(BaseModel):
-    analysis_id: int
+    analysis_id: Optional[int] = None
     soil_parameters: dict
     soil_health: str
     fertilizer_recommendations: list
@@ -210,28 +211,31 @@ def analyze_soil(request: SoilAnalysisRequest, db: Session = Depends(get_db)):
         language=lang
     )
     
-    # Save to history
-    soil_analysis = SoilAnalysisHistory(
-        user_id=request.user_id,
-        soil_type=request.soil_type,
-        nitrogen=request.nitrogen,
-        phosphorus=request.phosphorus,
-        potassium=request.potassium,
-        ph=request.ph,
-        organic_matter=request.organic_matter,
-        soil_health=soil_health,
-        fertilizer_recommendations=fertilizers,
-        gemini_advisory=explanation,
-        location=request.location or "Unknown",
-        analysis_date=datetime.utcnow()
-    )
+    # Save to history (only when the request belongs to a known profile)
+    analysis_id = None
+    if user:
+        soil_analysis = SoilAnalysisHistory(
+            user_id=request.user_id,
+            soil_type=request.soil_type,
+            nitrogen=request.nitrogen,
+            phosphorus=request.phosphorus,
+            potassium=request.potassium,
+            ph=request.ph,
+            organic_matter=request.organic_matter,
+            soil_health=soil_health,
+            fertilizer_recommendations=fertilizers,
+            gemini_advisory=explanation,
+            location=request.location or "Unknown",
+            analysis_date=datetime.utcnow()
+        )
     
-    db.add(soil_analysis)
-    db.commit()
-    db.refresh(soil_analysis)
+        db.add(soil_analysis)
+        db.commit()
+        db.refresh(soil_analysis)
+        analysis_id = soil_analysis.id
     
     return {
-        "analysis_id": soil_analysis.id,
+        "analysis_id": analysis_id,
         "soil_parameters": {
             "soil_type": request.soil_type,
             "nitrogen": request.nitrogen,

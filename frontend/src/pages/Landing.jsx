@@ -1,34 +1,43 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { FiCloudRain, FiTrendingUp, FiDroplet, FiActivity, FiDollarSign, FiGlobe } from 'react-icons/fi'
+import { FiArrowRight, FiGlobe, FiCheckCircle, FiVolume2, FiZap } from 'react-icons/fi'
 import i18n, { SUPPORTED_LANGS, setStoredLanguage } from '../i18n'
+import { TOOLS } from '../tools'
 import './Landing.css'
 
-const fadeUp = { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 } }
+const LANDING_COPY = {
+  '/weather': ['landing.apLiveWeather', 'landing.apLiveWeatherDesc'],
+  '/crop-recommendation': ['landing.cropRecommendations', 'landing.cropRecommendationsDesc'],
+  '/soil-analysis': ['landing.soilAnalysis', 'landing.soilAnalysisDesc'],
+  '/disease-detection': ['landing.diseaseDetection', 'landing.diseaseDetectionDesc'],
+  '/market-prices': ['landing.apMandiPrices', 'landing.apMandiPricesDesc'],
+}
 
-function FeatureCard({ icon: Icon, title, description, delay }) {
+function FeatureCard({ tool, delay }) {
+  const { t } = useTranslation()
+  const [titleKey, descKey] = LANDING_COPY[tool.path] || [tool.titleKey, tool.descKey]
+  const Icon = tool.icon
   return (
     <motion.div
-      className="feature-card"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
+      viewport={{ once: true, margin: '-50px' }}
       transition={{ duration: 0.4, delay }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
     >
-      <div className="feature-card-icon">
-        {Icon && <Icon size={24} />}
-      </div>
-      <h3 className="feature-card-title">{title}</h3>
-      <p className="feature-card-desc">{description}</p>
+      <Link to={tool.path} className="lp-feature" style={{ '--tool-color': tool.color, '--tool-bg': tool.bg }}>
+        <div className="lp-feature-icon"><Icon size={22} /></div>
+        <h3>{t(titleKey)}</h3>
+        <p>{t(descKey)}</p>
+        <span className="lp-feature-link">{t('landing.tryIt', 'Try it')} <FiArrowRight /></span>
+      </Link>
     </motion.div>
   )
 }
 
 function Landing() {
   const { t } = useTranslation()
-  const currentLang = typeof window !== 'undefined' ? localStorage.getItem('app_language') || 'en' : 'en'
+  const currentLang = i18n.language || 'en'
 
   const handleLanguageChange = (lang) => {
     setStoredLanguage(lang)
@@ -37,64 +46,91 @@ function Landing() {
 
   return (
     <div className="landing">
-      <div className="landing-bg" aria-hidden="true" />
-
       <header className="landing-header">
         <div className="container">
           <div className="header-inner">
-            <span className="logo">🌾 {t('brand')}</span>
+            <Link to="/" className="logo"><span className="logo-mark">🌾</span> {t('brand')}</Link>
             <nav className="header-nav">
               <select className="lang-select-inline" value={currentLang} onChange={(e) => handleLanguageChange(e.target.value)} aria-label={t('common.language')}>
                 {SUPPORTED_LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
               </select>
-              <Link to="/about" className="btn btn-secondary">{t('nav.about')}</Link>
-              <Link to="/login" className="btn btn-secondary">{t('nav.login')}</Link>
-              <Link to="/register" className="btn btn-primary">{t('nav.getStarted')}</Link>
+              <Link to="/about" className="btn btn-ghost hide-sm">{t('nav.about')}</Link>
+              <Link to="/dashboard" className="btn btn-primary">{t('nav.openApp', 'Open App')}</Link>
             </nav>
           </div>
         </div>
       </header>
 
-      <section className="hero">
-        <div className="container">
+      <section className="lp-hero">
+        <div className="container lp-hero-grid">
           <motion.div
-            className="hero-content"
+            className="lp-hero-content"
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="hero-title">{t('landing.title')}</h1>
-            <p className="hero-subtitle">{t('landing.subtitle')}</p>
-            <div className="hero-actions">
-              <Link to="/register" className="btn btn-primary btn-lg">{t('landing.startFree')}</Link>
-              <Link to="/login" className="btn btn-outline btn-lg">{t('landing.signIn')}</Link>
+            <span className="lp-eyebrow"><FiZap size={14} /> {t('landing.eyebrow', 'Free · No sign-up · 7 languages')}</span>
+            <h1 className="lp-title">{t('landing.title')}</h1>
+            <p className="lp-subtitle">{t('landing.subtitle')}</p>
+            <div className="lp-actions">
+              <Link to="/dashboard" className="btn btn-primary btn-lg">
+                {t('landing.openDashboard', 'Open Dashboard')} <FiArrowRight />
+              </Link>
+              <Link to="/disease-detection" className="btn btn-secondary btn-lg">{t('landing.diseaseDetection')}</Link>
+            </div>
+            <ul className="lp-checks">
+              <li><FiCheckCircle /> {t('landing.checkNoLogin', 'Start instantly, no login')}</li>
+              <li><FiVolume2 /> {t('landing.checkVoice', 'Listen to advice aloud')}</li>
+              <li><FiGlobe /> {t('landing.multilingual')}</li>
+            </ul>
+          </motion.div>
+
+          <motion.div
+            className="lp-hero-visual"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            aria-hidden="true"
+          >
+            <div className="lp-photo" />
+            <div className="lp-float lp-float-1">
+              <span className="lp-float-icon">⛅</span>
+              <div><strong>29°C</strong><small>Guntur · 62% humidity</small></div>
+            </div>
+            <div className="lp-float lp-float-2">
+              <span className="lp-float-icon">🌶️</span>
+              <div><strong>Chilli ↑ 4%</strong><small>Mandi price trend</small></div>
+            </div>
+            <div className="lp-float lp-float-3">
+              <span className="lp-float-icon">🍃</span>
+              <div><strong>Healthy leaf</strong><small>AI scan · 96%</small></div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="features">
+      <section className="lp-section">
         <div className="container">
-          <motion.h2 className="section-title" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-            {t('landing.everythingYouNeed')}
-          </motion.h2>
-          <div className="features-grid">
-            <FeatureCard icon={FiCloudRain} title={t('landing.apLiveWeather')} description={t('landing.apLiveWeatherDesc')} delay={0} />
-            <FeatureCard icon={FiDroplet} title={t('landing.soilAnalysis')} description={t('landing.soilAnalysisDesc')} delay={0.05} />
-            <FeatureCard icon={FiActivity} title={t('landing.cropRecommendations')} description={t('landing.cropRecommendationsDesc')} delay={0.1} />
-            <FeatureCard icon={FiTrendingUp} title={t('landing.diseaseDetection')} description={t('landing.diseaseDetectionDesc')} delay={0.15} />
-            <FeatureCard icon={FiDollarSign} title={t('landing.apMandiPrices')} description={t('landing.apMandiPricesDesc')} delay={0.2} />
-            <FeatureCard icon={FiGlobe} title={t('landing.multilingual')} description={t('landing.multilingualDesc')} delay={0.25} />
+          <motion.div className="lp-section-head" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2>{t('landing.everythingYouNeed')}</h2>
+            <p>{t('landing.featuresSub', 'Six tools that work together, from soil to sale.')}</p>
+          </motion.div>
+          <div className="lp-features">
+            {TOOLS.map((tool, i) => <FeatureCard key={tool.path} tool={tool} delay={i * 0.05} />)}
           </div>
         </div>
       </section>
 
-      <section className="cta">
+      <section className="lp-section">
         <div className="container">
-          <motion.div className="cta-card" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <h2>{t('landing.ctaTitle')}</h2>
-            <p>{t('landing.ctaSubtitle')}</p>
-            <Link to="/register" className="btn btn-primary btn-lg">{t('landing.createAccount')}</Link>
+          <motion.div className="lp-cta" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <div>
+              <h2>{t('landing.ctaTitle')}</h2>
+              <p>{t('landing.ctaSubtitle')}</p>
+            </div>
+            <Link to="/dashboard" className="btn btn-lg lp-cta-btn">
+              {t('landing.openDashboard', 'Open Dashboard')} <FiArrowRight />
+            </Link>
           </motion.div>
         </div>
       </section>

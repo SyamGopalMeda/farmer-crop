@@ -12,7 +12,7 @@ import './FeaturePage.css'
 
 const SOIL_TYPES = ['Clay', 'Sandy', 'Loamy', 'Silty', 'Peaty', 'Chalky', 'Red Soil', 'Black Soil', 'Alluvial']
 
-function SoilTypeDetection({ user, onLogout, onUserUpdate }) {
+function SoilTypeDetection({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const [mode, setMode] = useState('manual') // 'manual' | 'image'
   const [selectedSoilType, setSelectedSoilType] = useState('')
@@ -40,7 +40,7 @@ function SoilTypeDetection({ user, onLogout, onUserUpdate }) {
     setLoading(true)
     setError('')
     try {
-      const res = await axios.post('/api/soil/select-type', { user_id: user.id, soil_type: selectedSoilType, location, language: getEffectiveLanguage(user) })
+      const res = await axios.post('/api/soil/select-type', { user_id: user?.id || null, soil_type: selectedSoilType, location, language: getEffectiveLanguage(user) })
       setResult(res.data)
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to get soil information')
@@ -76,7 +76,7 @@ function SoilTypeDetection({ user, onLogout, onUserUpdate }) {
   }
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.back')}</Link>

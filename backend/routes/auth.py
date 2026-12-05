@@ -5,6 +5,7 @@ from database import get_db
 from models.user import User
 from services.otp_service import otp_service
 from datetime import datetime
+import uuid
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -144,8 +145,32 @@ def verify_otp(request: VerifyOTPRequest, db: Session = Depends(get_db)):
     
     return user
 
+class GuestRequest(BaseModel):
+    name: str = "Farmer"
+    location: str = "Andhra Pradesh"
+    language: str = "en"
+
+@router.post("/guest", response_model=UserResponse)
+def create_guest(request: GuestRequest = None, db: Session = Depends(get_db)):
+    """Create an anonymous profile so the app can be used without login.
+    The client stores the returned id and reuses it on later visits."""
+    request = request or GuestRequest()
+    token = uuid.uuid4().hex
+    user = User(
+        name=(request.name or "Farmer").strip()[:200] or "Farmer",
+        email=f"guest-{token}@guest.local",
+        phone=f"guest-{token[:14]}",
+        location=(request.location or "Andhra Pradesh").strip()[:200] or "Andhra Pradesh",
+        language=request.language or "en",
+        last_login=datetime.utcnow(),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
 @router.put("/user/{user_id}", response_model=UserResponse)
-def update_user(user_id: int, language: str = None, location: str = None, db: Session = Depends(get_db)):
+def update_user(user_id: int, language: str = None, location: str = None, name: str = None, db: Session = Depends(get_db)):
     """Update user settings"""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
@@ -157,7 +182,9 @@ def update_user(user_id: int, language: str = None, location: str = None, db: Se
     if language:
         user.language = language
     if location:
-        user.location = location
+        user.location = location.strip()[:200]
+    if name:
+        user.name = name.strip()[:200]
     
     db.commit()
     db.refresh(user)

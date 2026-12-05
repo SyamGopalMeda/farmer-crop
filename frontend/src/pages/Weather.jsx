@@ -7,7 +7,7 @@ import AppLayout from '../components/AppLayout'
 import { FiArrowLeft } from 'react-icons/fi'
 import './FeaturePage.css'
 
-function Weather({ user, onLogout, onUserUpdate }) {
+function Weather({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const [weather, setWeather] = useState(null)
   const [alerts, setAlerts] = useState([])
@@ -51,7 +51,9 @@ function Weather({ user, onLogout, onUserUpdate }) {
       try {
         const [wRes, syncRes] = await Promise.all([
           axios.post('/api/weather/current', { location }),
-          axios.post('/api/weather/sync-alerts', { user_id: user.id, location }).catch(() => ({ data: { alerts: [] } }))
+          user?.id
+            ? axios.post('/api/weather/sync-alerts', { user_id: user.id, location }).catch(() => ({ data: { alerts: [] } }))
+            : Promise.resolve({ data: { alerts: [] } })
         ])
         setWeather(wRes.data)
         setAlerts(syncRes.data?.alerts || [])
@@ -62,18 +64,18 @@ function Weather({ user, onLogout, onUserUpdate }) {
       }
     }
     load()
-  }, [location, user.id])
+  }, [location, user?.id])
 
   if (loading && !weather) {
     return (
-      <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+      <AppLayout user={user} onUserUpdate={onUserUpdate}>
         <div className="loading-state"><div className="spinner" /></div>
       </AppLayout>
     )
   }
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.backToDashboard')}</Link>

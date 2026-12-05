@@ -52,8 +52,8 @@ Then open: http://localhost:5173
 
 | # | Feature | Status | Description |
 |---|---------|--------|-------------|
-| 1 | **Home / Landing** | ✅ | Hero image, Login, Register, About links |
-| 2 | **Authentication** | ✅ | Email + OTP, SMS OTP; Registration (name, email, phone, location) |
+| 1 | **Home / Landing** | ✅ | Hero, feature tour, one-click "Open App" |
+| 2 | **No login needed** | ✅ | Each browser gets an anonymous farm profile (name + location, editable from the header) |
 | 3 | **About Page** | ✅ | Purpose, how it helps farmers, technologies, support commitment |
 | 4 | **Dashboard** | ✅ | Background image, quick access to all modules |
 | 5 | **Soil Analysis** | ✅ | NPK, pH, fertilizer recommendations, soil health |
@@ -131,3 +131,14 @@ The system includes built-in optimizations to reduce Gemini API usage:
 | `stop.bat` | Stop all servers |
 | `diagnose.bat` | Check Python, Node, ports, and project structure |
 | `start-debug.bat` | Start with full diagnostic checks |
+
+
+## Deploy (Render)
+
+`render.yaml` deploys the API and the web app together:
+
+1. On [render.com](https://render.com): **New → Blueprint**, pick this repository.
+2. Enter `GEMINI_API_KEY` (and optionally `DATA_GOV_IN_API_KEY`) when asked.
+3. Render builds both services. The app is served at `https://farmer-crop.onrender.com`.
+
+If Render gives the services different names, update `VITE_API_URL` (frontend) and `FRONTEND_URL` (API) to match.

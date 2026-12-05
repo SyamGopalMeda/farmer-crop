@@ -9,7 +9,7 @@ import AdvisoryMarkdown from '../components/AdvisoryMarkdown'
 import { FiArrowLeft } from 'react-icons/fi'
 import './FeaturePage.css'
 
-function CropRecommendation({ user, onLogout, onUserUpdate }) {
+function CropRecommendation({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const [formData, setFormData] = useState({
     soil_type: '',
@@ -39,7 +39,7 @@ function CropRecommendation({ user, onLogout, onUserUpdate }) {
   }
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.backToDashboard')}</Link>

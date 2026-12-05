@@ -9,7 +9,7 @@ import './FeaturePage.css'
 
 const POPULAR = ['Rice', 'Chilli', 'Cotton', 'Groundnut', 'Maize', 'Tomato', 'Onion', 'Turmeric']
 
-function MarketPrices({ user, onLogout, onUserUpdate }) {
+function MarketPrices({ user, onUserUpdate }) {
   const { t } = useTranslation()
   const [crop, setCrop] = useState('')
   const [prices, setPrices] = useState(null)
@@ -74,7 +74,7 @@ function MarketPrices({ user, onLogout, onUserUpdate }) {
   }
 
   return (
-    <AppLayout user={user} onLogout={onLogout} onUserUpdate={onUserUpdate}>
+    <AppLayout user={user} onUserUpdate={onUserUpdate}>
       <div className="feature-page">
         <div className="container">
           <Link to="/dashboard" className="back-link"><FiArrowLeft size={16} /> {t('common.back')}</Link>
