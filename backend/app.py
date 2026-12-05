@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from pathlib import Path
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from database import init_db
 from config import get_settings
@@ -48,9 +51,9 @@ app.include_router(crop_recommendation.router)
 app.include_router(weather.router)
 app.include_router(market_prices.router)
 
-# Root endpoint
-@app.get("/")
-def root():
+# API info endpoint
+@app.get("/api")
+def api_root():
     return {
         "message": "Smart Crop Advisory System API",
         "version": "1.0.0",
@@ -62,6 +65,26 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+# Serve the built React app (frontend/dist) from the same service, so the
+# whole project deploys as one web service. API routes above take priority.
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+
+if FRONTEND_DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if full_path and candidate.is_file() and FRONTEND_DIST in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST / "index.html")
+else:
+    @app.get("/")
+    def root():
+        return api_root()
 
 if __name__ == "__main__":
     import uvicorn

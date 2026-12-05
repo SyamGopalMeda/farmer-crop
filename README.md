@@ -135,10 +135,8 @@ The system includes built-in optimizations to reduce Gemini API usage:
 
 ## Deploy (Render)
 
-`render.yaml` deploys the API and the web app together:
+`render.yaml` deploys everything as **one web service**: FastAPI serves the API under `/api` and the built website (`frontend/dist`, committed) at every other path.
 
 1. On [render.com](https://render.com): **New → Blueprint**, pick this repository.
 2. Enter `GEMINI_API_KEY` (and optionally `DATA_GOV_IN_API_KEY`) when asked.
-3. Render builds both services. The app is served at `https://farmer-crop.onrender.com`.
-
-If Render gives the services different names, update `VITE_API_URL` (frontend) and `FRONTEND_URL` (API) to match.
+3. After UI changes, run `npm run build` in `frontend/` and commit `frontend/dist` before pushing.

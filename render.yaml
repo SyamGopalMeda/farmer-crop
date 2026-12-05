@@ -1,13 +1,13 @@
-# Render Blueprint: deploys the API and the web app together.
-# On render.com: New > Blueprint > pick this repo, then fill in the secret env vars.
+# Render Blueprint: one web service runs the API and serves the built website
+# (frontend/dist, committed to the repo). Rebuild it with `npm run build` in
+# frontend/ before pushing UI changes.
 services:
   - type: web
-    name: farmer-crop-api
+    name: farmer-crop
     runtime: python
-    rootDir: backend
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
@@ -18,19 +18,3 @@ services:
         sync: false
       - key: SECRET_KEY
         generateValue: true
-      - key: FRONTEND_URL
-        value: https://farmer-crop.onrender.com
-
-  - type: web
-    name: farmer-crop
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    envVars:
-      - key: VITE_API_URL
-        value: https://farmer-crop-api.onrender.com
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
