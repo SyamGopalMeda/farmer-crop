@@ -64,7 +64,8 @@ def api_root():
 # Health check
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    from services.disease_detection import disease_model
+    return {"status": "healthy", "disease_model_loaded": disease_model.available}
 
 # Serve the built React app (frontend/dist) from the same service, so the
 # whole project deploys as one web service. API routes above take priority.

@@ -26,6 +26,10 @@ except ImportError:
     print("[DISEASE] PyTorch not installed - pip install torch torchvision")
 
 
+class ModelUnavailableError(RuntimeError):
+    """The disease model could not be loaded, so no real prediction is possible."""
+
+
 def _load_class_names() -> list:
     """Load class names from JSON."""
     try:
@@ -57,14 +61,21 @@ class DiseaseDetectionModel:
         self.model = None
         self.class_names = _load_class_names()
         self.transform = None
+        self.load_error = None
         self._load_model()
+
+    @property
+    def available(self) -> bool:
+        return self.model is not None
 
     def _load_model(self):
         """Load PyTorch MobileNetV2 model."""
         if not TORCH_AVAILABLE:
+            self.load_error = "PyTorch/torchvision is not installed"
             return
         if not MODEL_PATH.exists():
-            print(f"[DISEASE] Model not found at {MODEL_PATH}")
+            self.load_error = f"Model file not found at {MODEL_PATH}"
+            print(f"[DISEASE] {self.load_error}")
             return
         try:
             # Build model architecture (same as training - Daksh159/plant-disease-mobilenetv2)
@@ -88,7 +99,8 @@ class DiseaseDetectionModel:
             ])
             print("[DISEASE] MobileNetV2 model loaded successfully")
         except Exception as e:
-            print(f"[DISEASE] Model load error: {e}")
+            self.load_error = f"Model load error: {e}"
+            print(f"[DISEASE] {self.load_error}")
             self.model = None
 
     def preprocess_image(self, image_bytes: bytes):
@@ -105,10 +117,15 @@ class DiseaseDetectionModel:
         Returns: (crop_name, disease_name, confidence, all_predictions)
         """
         if self.model is None:
-            return self._mock_prediction()
+            # Never guess: a made-up diagnosis is worse than none for a farmer.
+            raise ModelUnavailableError(self.load_error or "Disease model is not loaded")
 
         try:
             x = self.preprocess_image(image_bytes)
+        except Exception as e:
+            raise ValueError("Could not read the image. Please upload a clear JPG or PNG photo.") from e
+
+        try:
             with torch.no_grad():
                 logits = self.model(x)
                 probs = torch.softmax(logits, dim=1)[0]
@@ -123,17 +140,7 @@ class DiseaseDetectionModel:
             return crop_name, disease_name, confidence, all_predictions
         except Exception as e:
             print(f"[DISEASE] Prediction error: {e}")
-            return self._mock_prediction()
-
-    def _mock_prediction(self) -> Tuple[str, str, float, dict]:
-        """Fallback when model unavailable."""
-        import random
-        idx = random.randint(0, len(self.class_names) - 1) if self.class_names else 0
-        full_name = self.class_names[idx] if self.class_names else "Tomato___healthy"
-        crop_name, disease_name = _parse_class_name(full_name)
-        confidence = random.uniform(0.75, 0.98)
-        all_predictions = {self.class_names[i]: (confidence if i == idx else 0.02) for i in range(len(self.class_names))}
-        return crop_name, disease_name, confidence, all_predictions
+            raise ModelUnavailableError(f"Prediction failed: {e}") from e
 
 
 # Global instance

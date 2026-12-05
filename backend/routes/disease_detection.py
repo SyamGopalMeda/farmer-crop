@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from database import get_db
-from services.disease_detection import detect_disease
+from services.disease_detection import detect_disease, ModelUnavailableError
 from services.gemini_service import generate_disease_advisory
 from services.email_service import email_service
 from models.user import User
@@ -73,6 +73,12 @@ async def detect_crop_disease(
             "all_predictions": detection_result['all_predictions']
         }
     
+    except ModelUnavailableError as e:
+        print(f"[DISEASE] Detection unavailable: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="Disease detection is temporarily unavailable (the AI model is not loaded). Please try again later."
+        )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
