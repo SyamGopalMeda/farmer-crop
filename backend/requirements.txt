@@ -9,6 +9,6 @@ google-genai>=1.0.0
 requests==2.32.3
 email-validator
 pillow
-numpy
+numpy<2  # torch 2.2 is built against NumPy 1.x
 torch==2.2.0
 torchvision==0.17.0

@@ -97,6 +97,10 @@ class DiseaseDetectionModel:
                 transforms.ToTensor(),
                 transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
             ])
+            # Self-test: run one tiny image through the full pipeline so a broken
+            # environment (e.g. NumPy/PyTorch mismatch) is caught at startup.
+            with torch.no_grad():
+                model(self.transform(Image.new("RGB", (32, 32), (90, 140, 60))).unsqueeze(0))
             print("[DISEASE] MobileNetV2 model loaded successfully")
         except Exception as e:
             self.load_error = f"Model load error: {e}"
@@ -104,12 +108,21 @@ class DiseaseDetectionModel:
             self.model = None
 
     def preprocess_image(self, image_bytes: bytes):
-        """Preprocess image for model input."""
-        image = Image.open(io.BytesIO(image_bytes))
-        if image.mode != "RGB":
-            image = image.convert("RGB")
-        image = self.transform(image)
-        return image.unsqueeze(0)
+        """Preprocess image for model input.
+        Raises ValueError only when the upload is not a readable image."""
+        try:
+            image = Image.open(io.BytesIO(image_bytes))
+            image.load()
+            if image.mode != "RGB":
+                image = image.convert("RGB")
+        except Exception as e:
+            raise ValueError("Could not read the image. Please upload a clear JPG or PNG photo.") from e
+        try:
+            tensor = self.transform(image)
+        except Exception as e:
+            print(f"[DISEASE] Preprocessing error: {e}")
+            raise ModelUnavailableError(f"Preprocessing failed: {e}") from e
+        return tensor.unsqueeze(0)
 
     def predict(self, image_bytes: bytes) -> Tuple[str, str, float, dict]:
         """
@@ -120,10 +133,7 @@ class DiseaseDetectionModel:
             # Never guess: a made-up diagnosis is worse than none for a farmer.
             raise ModelUnavailableError(self.load_error or "Disease model is not loaded")
 
-        try:
-            x = self.preprocess_image(image_bytes)
-        except Exception as e:
-            raise ValueError("Could not read the image. Please upload a clear JPG or PNG photo.") from e
+        x = self.preprocess_image(image_bytes)
 
         try:
             with torch.no_grad():
